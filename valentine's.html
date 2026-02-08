@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Will You Be My Valentine?</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #ffafcc, #ffc8dd, #cdb4db);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #590d22;
+            overflow-x: hidden;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            max-width: 800px;
+            width: 100%;
+        }
+        
+        h1 {
+            font-size: clamp(2rem, 5vw, 3rem);
+            color: #a4133c;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .subtitle {
+            font-size: clamp(1rem, 2vw, 1.2rem);
+            color: #800f2f;
+            font-style: italic;
+        }
+        
+        /* Book Container */
+        .book-container {
+            width: 100%;
+            max-width: min(1000px, 95vw);
+            height: min(650px, 75vh);
+            margin: 0 auto 30px;
+            position: relative;
+            perspective: 1500px;
+        }
+        
+        .book {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transform: translateZ(0);
+        }
+        
+        /* Pages Layout */
+        .page-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .left-page, .right-page {
+            width: 50%;
+            height: 100%;
+            background: white;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .left-page {
+            border-radius: 10px 0 0 10px;
+            border-right: 1px solid rgba(0, 0, 0, 0.1);
+            background: linear-gradient(to right, #fff9fb, white);
+        }
+        
+        .right-page {
+            border-radius: 0 10px 10px 0;
+            border-left: 1px solid rgba(0, 0, 0, 0.1);
+            background: linear-gradient(to left, #fff9fb, white);
+        }
+        
+        .page-content {
+            width: 100%;
+            height: 100%;
+            padding: clamp(20px, 4vw, 40px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            overflow-y: auto;
+        }
+        
+        /* Current page system */
+        .page {
+            display: none;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+        
+        .page.active {
+            display: flex;
+        }
+        
+        /* Book Cover */
+        .book-cover {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #ff4d6d, #ff8fa3);
+            border-radius: 10px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            padding: 40px;
+            z-index: 100;
+            transform-origin: left center;
+            transition: transform 1s ease-in-out;
+        }
+        
+        .book-cover h1 {
+            color: white;
+            font-size: clamp(2.5rem, 6vw, 3.5rem);
+            margin-bottom: 20px;
+        }
+        
+        /* Flip animations */
+        .flipping .book-cover {
+            transform: rotateY(-180deg);
+            z-index: 1;
+        }
+        
+        .book-opened {
+            transform: rotateY(0deg);
+        }
+        
+        /* Page Content Styling */
+        .page-title {
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            color: #a4133c;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .page-text {
+            font-size: clamp(1.1rem, 2vw, 1.3rem);
+            line-height: 1.7;
+            color: #333;
+            margin-bottom: 20px;
+            max-width: 90%;
+        }
+        
+        .heart {
+            color: #ff4d6d;
+            margin: 15px;
+            animation: heartbeat 1.5s infinite;
+        }
+        
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        /* Image Container - Centered and Responsive */
+        .image-container {
+            width: 100%;
+            max-width: 500px;
+            height: min(300px, 40vh);
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 25px 0;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            transition: transform 0.5s ease;
+        }
+        
+        .image-container:hover img {
+            transform: scale(1.05);
+        }
+        
+        .image-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            color: white;
+            padding: 15px;
+            font-size: 1rem;
+            text-align: center;
+        }
+        
+        /* Date Info */
+        .date-info {
+            background: #fff0f3;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        }
+        
+        .date-title {
+            font-size: clamp(1.3rem, 3vw, 1.6rem);
+            color: #a4133c;
+            margin-bottom: 15px;
+        }
+        
+        .date-details {
+            font-size: clamp(1rem, 1.8vw, 1.1rem);
+            color: #333;
+            line-height: 1.8;
+        }
+        
+        /* Map Container */
+        .map-container {
+            width: 100%;
+            height: min(280px, 35vh);
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 20px 0;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* Memory Gallery */
+        .memory-gallery {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            width: 100%;
+            max-width: 600px;
+            margin: 20px 0;
+        }
+        
+        .memory-frame {
+            border-radius: 10px;
+            overflow: hidden;
+            height: 150px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+        
+        .memory-frame:hover {
+            transform: translateY(-5px);
+        }
+        
+        .memory-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        /* Book Controls */
+        .book-controls {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .control-btn {
+            padding: 14px 30px;
+            background: #a4133c;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            min-width: 150px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .control-btn:hover {
+            background: #800f2f;
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .control-btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Final Question Section */
+        .final-question {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: linear-gradient(135deg, #ffafcc, #ffc8dd, #cdb4db);
+            z-index: 1000;
+            padding: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .question-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            max-width: 600px;
+            width: 90%;
+            animation: slideUp 0.5s ease;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .question-title {
+            font-size: clamp(2rem, 5vw, 3rem);
+            color: #a4133c;
+            margin-bottom: 20px;
+        }
+        
+        .question-text {
+            font-size: clamp(1.2rem, 2.5vw, 1.5rem);
+            color: #333;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .question-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .question-btn {
+            padding: 18px 45px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 180px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn-yes {
+            background: linear-gradient(to right, #ff4d6d, #ff758f);
+            color: white;
+        }
+        
+        .btn-no {
+            background: linear-gradient(to right, #b8b8b8, #d0d0d0);
+            color: #333;
+        }
+        
+        .btn-yes:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 30px rgba(255, 77, 109, 0.3);
+        }
+        
+        .btn-no:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #800f2f;
+            font-size: 0.9rem;
+            width: 100%;
+        }
+        
+        .page-number {
+            position: absolute;
+            bottom: 15px;
+            right: 20px;
+            font-size: 0.9rem;
+            color: #ff758f;
+        }
+        
+        /* Hide book when showing final question */
+        .hide-book .book-container,
+        .hide-book .book-controls {
+            display: none;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .book-container {
+                height: min(500px, 70vh);
+            }
+            
+            .memory-gallery {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .memory-frame {
+                height: 120px;
+            }
+            
+            .question-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .question-btn {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .control-btn {
+                min-width: 130px;
+                padding: 12px 25px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .book-container {
+                height: min(400px, 65vh);
+            }
+            
+            .memory-gallery {
+                grid-template-columns: 1fr;
+            }
+            
+            .memory-frame {
+                height: 150px;
+            }
+            
+            .image-container {
+                height: min(200px, 35vh);
+            }
+            
+            .question-container {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+
+    </div>
+    
+    <!-- Book Container -->
+    <div class="book-container">
+        <!-- Book Cover -->
+        <div class="book-cover" id="bookCover">
+            <i class="fas fa-heart heart" style="font-size: clamp(3rem, 8vw, 5rem);"></i>
+            <h1>To My Valentine</h1>
+            <p style="font-size: clamp(1.2rem, 2.5vw, 1.5rem); margin-bottom: 25px;">
+                A special invitation to the love of my life!
+            </p>
+        </div>
+        
+        <!-- Book Pages (initially hidden) -->
+        <div class="page-container" id="pageContainer" style="display: none;">
+            <div class="left-page" id="leftPage"></div>
+            <div class="right-page" id="rightPage"></div>
+        </div>
+    </div>
+    
+    <!-- Navigation Controls -->
+    <div class="book-controls">
+        <button class="control-btn" id="prevBtn"><i class="fas fa-arrow-left"></i> Previous</button>
+        <button class="control-btn" id="nextBtn">Next <i class="fas fa-arrow-right"></i></button>
+    </div>
+    
+    <!-- Final Question (Hidden initially) -->
+    <div class="final-question" id="finalQuestion">
+        <div class="question-container">
+            <i class="fas fa-heart heart" style="font-size: 4rem; color: #ff4d6d;"></i>
+            <h2 class="question-title">The Big Question</h2>
+            <p class="question-text">
+                I know that we're currently not fine right now but...
+            </p>
+            <p class="question-text" style="font-size: 1.8rem; color: #a4133c; margin: 30px 0;">
+                Will you be my Valentine?
+            </p>
+            
+            <div class="question-buttons">
+                <button class="question-btn btn-yes" id="finalYesBtn">YES!</button>
+                <button class="question-btn btn-no" id="finalNoBtn">No</button>
+            </div>
+            
+            <p style="margin-top: 30px; color: #666; font-style: italic;">
+                Mahal na Mahal kita baby! ❤️
+            </p>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>Made with <i class="fas fa-heart" style="color:#ff4d6d;"></i> from your one and only mangaasar hehe</p>
+    </div>
+
+    <script>
+        // SIMPLE AND WORKING BOOK IMPLEMENTATION
+        const bookCover = document.getElementById('bookCover');
+        const pageContainer = document.getElementById('pageContainer');
+        const leftPage = document.getElementById('leftPage');
+        const rightPage = document.getElementById('rightPage');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const finalQuestion = document.getElementById('finalQuestion');
+        const finalYesBtn = document.getElementById('finalYesBtn');
+        const finalNoBtn = document.getElementById('finalNoBtn');
+        
+        // Pages content with your images - REPLACE THESE URLs WITH YOUR OWN IMAGES
+        const pages = [
+            // Page 0: Cover (handled separately)
+            null,
+            
+            // Page 1: Left - Introduction, Right - First message
+            {
+                left: `
+                    <div class="page-content">
+                        <i class="fas fa-heart heart" style="font-size: 3rem;"></i>
+                        <h2 class="page-title">To My One & Only</h2>
+                        <div class="image-container">
+                            <img src="images/1.jpg" alt="Romantic scene" id="image1">
+                            <div class="image-caption">My favorite picture will always be the one where I’m beside you, my love.</div>
+                        </div>
+                        <p class="page-text">Every page holds a piece of my heart for you.</p>
+                        <div class="page-number">Page 1</div>
+                    </div>
+                `,
+                right: `
+                    <div class="page-content">
+                        <h2 class="page-title">Dear Den,</h2>
+                        <p class="page-text">Every moment with you always makes me very warm and happy inside.</p>
+                        <p class="page-text">Your smile, your laugh, the way your eyes light up when you're happy.</p>
+                        <p class="page-text">These are the moments I cherish most in life.</p>
+                        <div class="page-number">Page 2</div>
+                    </div>
+                `
+            },
+            
+            // Page 2: Left - Previous page, Right - New content
+            {
+                left: `
+                    <div class="page-content">
+                        <h2 class="page-title">My Greatest Blessing!</h2>
+                        <p class="page-text">Whenever life feels heavy, I find my way back to you and somehow, everything becomes lighter again.</p>
+                        <div class="image-container">
+                            <img src="images/2.jpg" alt="Romantic dinner" id="image2">
+                            <div class="image-caption">My violet in the sun <3</div>
+                        </div>
+                        <div class="page-number">Page 3</div>
+                    </div>
+                `,
+                right: `
+                    <div class="page-content">
+                        <h2 class="page-title">I love the way you...</h2>
+                        <p class="page-text">• Make new places feel very special when I’m with you</p>
+                        <p class="page-text">• Rant to me whenever life is unfair to you</p>
+                        <p class="page-text">• Make ordinary moments extraordinary</p>
+                        <p class="page-text">• Bring out the best in me in every way possible</p>
+                        <div class="page-number">Page 4</div>
+                    </div>
+                `
+            },
+            
+            // Page 3: Left - Previous page, Right - Memories
+            {
+                left: `
+                    <div class="page-content">
+                        <p class="page-text">Even though there were obstacles that we've encountered in our relationship</p>
+                        <p class="page-text">my love for you stayed the same and will continue to </p>
+                        <p class="page-text">grow stronger with each day, month, and year that  will pass.</p>
+                        <div class="page-number">Page 5</div>
+                    </div>
+                `,
+                right: `
+                    <div class="page-content">
+                        <div class="memory-gallery">
+                            <div class="memory-frame">
+                                <img src="images/3.jpg" alt="Memory 1" id="memory1">
+                            </div>
+                            <div class="memory-frame">
+                                <img src="images/4.jpg" alt="Memory 2" id="memory2">
+                            </div>
+                            <div class="memory-frame">
+                                <img src="images/5.jpg" alt="Memory 3" id="memory3">
+                            </div>
+                        </div>
+                        <p class="page-text" style="margin-top: 20px;">Looking back, every mistake, argument, and disagreement we’ve had has shaped us into who we are today. I love you Den, thank you so much for not giving up on me :(</p>
+                        <div class="page-number">Page 6</div>
+                    </div>
+                `
+            },
+            
+            // Page 4: Left - Previous page, Right - Date details
+            {
+                left: `
+                    <div class="page-content">
+                        <h2 class="page-title">Looking Forward</h2>
+                        <p class="page-text">As I think about our future, I already imagine a perfect life full of travels, eating out, spending money without looking at the prices, and a very grand and exceptional dream wedding with my one and only pikunin <3 </p>
+                        <div class="image-container">
+                            <img src="images/6.jpg" alt="den and nas" id="image4">
+                            <div class="image-caption">Soon tayo naman yung uupo sa harap ng altar hehe</div>
+                        </div>
+                        <div class="page-number">Page 7</div>
+                    </div>
+                `,
+                right: `
+                    <div class="page-content">
+                        <h2 class="page-title">Our Valentine's Date</h2>
+                        <div class="date-info">
+                            <h3 class="date-title">Date Details</h3>
+                            <p class="date-details"><strong>When:</strong> February 13th, 2026</p>
+                            <p class="date-details"><strong>Time:</strong> 5:00 PM</p>
+                            <p class="date-details"><strong>Where:</strong> Boudica Café Bar</p>
+                            <p class="date-details"><strong>Address:</strong> SM Mega Tower Megamall, Ortigas Center, Mandaluyong, Metro Manila</p>
+                        </div>
+                        <div class="page-number">Page 8</div>
+                    </div>
+                `
+            },
+            
+            // Page 5: Left - Previous page, Right - Map and final page
+            {
+                left: `
+                    <div class="page-content">
+                        <p class="page-text">I couldn't imagine spending my life with another person. Ikaw lang Den ang gustong gusto ko makasama habang buhay, you deserve great things in life, my love. Kaya I'll be sure to become the man that will give you the life that you deserve. To my kakulitan, kaasaran, food trip partner, the love of my life, and my one & only, I love you so so so much!</p>
+                        <div class="page-number">Page 9</div>
+                    </div>
+                `,
+                right: `
+                    <div class="page-content">
+                        <h2 class="page-title">A map for our special date hehe</h2>
+                        <p class="page-text">SOOO EXCITED TO BE SPENDING VALENTINE'S DAY WITH YOU MY LOVE!</p>
+                        
+                        <div class="map-container">
+                            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3861.206229557347!2d121.0521599759756!3d14.583064477215953!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3397c84077855d29%3A0x43a2a10ce77d2e6a!2sBoudica%20Caf%C3%A9%20Bar%20-%20SM%20Mega%20Tower%20Megamall!5e0!3m2!1sen!2sph!4v1707939524890!5m2!1sen!2sph" 
+                                    width="100%" 
+                                    height="100%" 
+                                    style="border:0;" 
+                                    allowfullscreen="" 
+                                    loading="lazy" 
+                                    referrerpolicy="no-referrer-when-downgrade"
+                                    title="Boudica Café Bar Location">
+                            </iframe>
+                        </div>
+                        <div class="page-number">Page 10</div>
+                    </div>
+                `
+            }
+        ];
+        
+        let currentPage = 0; // 0 = cover, 1-5 = content pages
+        let isBookOpen = false;
+        let isAnimating = false;
+        const totalPages = pages.length; // 5 content pages
+        
+        // Initialize
+        updateControls();
+        
+        // Next button - Open book or flip to next page
+        nextBtn.addEventListener('click', function() {
+            if (isAnimating) return;
+            
+            if (!isBookOpen) {
+                // Open the book (first click)
+                openBook();
+            } else if (currentPage < totalPages - 1) {
+                // Flip to next page
+                flipToNextPage();
+            } else {
+                // Show final question
+                showFinalQuestion();
+            }
+        });
+        
+        // Previous button
+        prevBtn.addEventListener('click', function() {
+            if (isAnimating || !isBookOpen) return;
+            
+            if (currentPage > 1) {
+                // Go back to previous page
+                flipToPrevPage();
+            } else if (currentPage === 1) {
+                // Close book back to cover
+                closeBook();
+            }
+        });
+        
+        function openBook() {
+            isAnimating = true;
+            bookCover.classList.add('flipping');
+            
+            setTimeout(() => {
+                // Hide cover, show pages
+                bookCover.style.display = 'none';
+                pageContainer.style.display = 'flex';
+                
+                // Show first page
+                currentPage = 1;
+                updatePages();
+                
+                isBookOpen = true;
+                isAnimating = false;
+                updateControls();
+            }, 1000);
+        }
+        
+        function closeBook() {
+            isAnimating = true;
+            
+            // Hide pages, show cover
+            pageContainer.style.display = 'none';
+            bookCover.style.display = 'flex';
+            bookCover.classList.remove('flipping');
+            
+            currentPage = 0;
+            isBookOpen = false;
+            
+            setTimeout(() => {
+                isAnimating = false;
+                updateControls();
+            }, 1000);
+        }
+        
+        function flipToNextPage() {
+            isAnimating = true;
+            
+            // Add flip animation
+            pageContainer.style.transition = 'transform 1s ease-in-out';
+            pageContainer.style.transform = 'rotateY(-10deg)';
+            
+            setTimeout(() => {
+                // Update page content
+                currentPage++;
+                updatePages();
+                
+                // Reset animation
+                pageContainer.style.transform = 'rotateY(0deg)';
+                
+                setTimeout(() => {
+                    isAnimating = false;
+                    updateControls();
+                }, 500);
+            }, 500);
+        }
+        
+        function flipToPrevPage() {
+            isAnimating = true;
+            
+            // Add flip animation
+            pageContainer.style.transition = 'transform 1s ease-in-out';
+            pageContainer.style.transform = 'rotateY(10deg)';
+            
+            setTimeout(() => {
+                // Update page content
+                currentPage--;
+                updatePages();
+                
+                // Reset animation
+                pageContainer.style.transform = 'rotateY(0deg)';
+                
+                setTimeout(() => {
+                    isAnimating = false;
+                    updateControls();
+                }, 500);
+            }, 500);
+        }
+        
+        function updatePages() {
+            if (currentPage >= 1 && currentPage <= totalPages) {
+                const page = pages[currentPage];
+                leftPage.innerHTML = page.left;
+                rightPage.innerHTML = page.right;
+            }
+        }
+        
+        function showFinalQuestion() {
+            // Hide everything except the question
+            document.body.classList.add('hide-book');
+            finalQuestion.style.display = 'flex';
+            
+            // Disable navigation buttons
+            prevBtn.disabled = true;
+            nextBtn.disabled = true;
+        }
+        
+        function hideFinalQuestion() {
+            document.body.classList.remove('hide-book');
+            finalQuestion.style.display = 'none';
+        }
+        
+        function updateControls() {
+            if (!isBookOpen) {
+                // On cover page
+                prevBtn.disabled = true;
+                nextBtn.disabled = false;
+                nextBtn.innerHTML = 'Open Book <i class="fas fa-arrow-right"></i>';
+            } else if (currentPage >= totalPages - 1) {
+                // On last content page
+                prevBtn.disabled = false;
+                nextBtn.disabled = false;
+                nextBtn.innerHTML = 'The Question <i class="fas fa-heart"></i>';
+            } else if (currentPage === 1) {
+                // On first content page
+                prevBtn.disabled = false;
+                nextBtn.disabled = false;
+                nextBtn.innerHTML = 'Next <i class="fas fa-arrow-right"></i>';
+            } else {
+                // On middle pages
+                prevBtn.disabled = false;
+                nextBtn.disabled = false;
+                nextBtn.innerHTML = 'Next <i class="fas fa-arrow-right"></i>';
+            }
+        }
+        
+        // Final question button functionality
+        let noClicks = 0;
+        let yesSize = 1;
+        
+        finalNoBtn.addEventListener('click', function() {
+            noClicks++;
+            
+            // Increase the size of the YES button
+            yesSize += 0.3;
+            finalYesBtn.style.transform = `scale(${yesSize})`;
+            
+            // Move the NO button to a random position
+            const container = finalQuestion.querySelector('.question-container');
+            const containerRect = container.getBoundingClientRect();
+            
+            const maxX = containerRect.width - finalNoBtn.offsetWidth - 20;
+            const maxY = containerRect.height - finalNoBtn.offsetHeight - 20;
+            
+            const randomX = Math.max(20, Math.min(maxX, Math.floor(Math.random() * maxX)));
+            const randomY = Math.max(20, Math.min(maxY, Math.floor(Math.random() * maxY)));
+            
+            finalNoBtn.style.position = 'absolute';
+            finalNoBtn.style.left = `${randomX}px`;
+            finalNoBtn.style.top = `${randomY}px`;
+            
+            // Change the text after a few clicks
+            const messages = [
+                "I'm sorry baby :<",
+                "Pleasseee huhu",
+                "Please spend Valentine's Day with me :(",
+                "Please reconsider my loveeeee",
+                "Love na love kita baby :<",
+                "Please say yes :(",
+                "I'm sorry my love, I just want to make you happy :<"
+            ];
+            
+            if (noClicks <= messages.length) {
+                finalNoBtn.textContent = messages[noClicks - 1];
+            }
+            
+            // Reset after too many clicks
+            if (noClicks > 7) {
+                resetNoButton();
+            }
+        });
+        
+        function resetNoButton() {
+            finalNoBtn.style.position = 'static';
+            finalNoBtn.style.left = '';
+            finalNoBtn.style.top = '';
+            finalNoBtn.textContent = "No";
+            noClicks = 0;
+            yesSize = 1;
+            finalYesBtn.style.transform = `scale(1)`;
+        }
+        
+        finalYesBtn.addEventListener('click', function() {
+            // Create a celebration effect
+            for (let i = 0; i < 50; i++) {
+                createHeart();
+            }
+            
+            // Show success message
+            setTimeout(() => {
+                alert("Yay! I'm so excited babyy! ❤️\n\nI can't wait for our Valentine's date sa Boudica Café Bar!\nSee you my lovee on February 13th my baby!");
+                
+                // Optional: Reset to book
+                hideFinalQuestion();
+                resetNoButton();
+                currentPage = totalPages - 1;
+                updateControls();
+            }, 500);
+        });
+        
+        // Create floating hearts for celebration
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.innerHTML = '❤️';
+            heart.style.position = 'fixed';
+            heart.style.fontSize = Math.random() * 25 + 15 + 'px';
+            heart.style.left = Math.random() * window.innerWidth + 'px';
+            heart.style.top = Math.random() * window.innerHeight + 'px';
+            heart.style.zIndex = '9999';
+            heart.style.pointerEvents = 'none';
+            heart.style.animation = `floatUp ${Math.random() * 2 + 2}s linear forwards`;
+            
+            document.body.appendChild(heart);
+            
+            // Remove heart after animation
+            setTimeout(() => {
+                heart.remove();
+            }, 3000);
+        }
+        
+        // Add CSS for floating animation
+        const style = document.createElement('style');
+        style.innerHTML = `
+            @keyframes floatUp {
+                0% {
+                    transform: translateY(0) rotate(0deg);
+                    opacity: 1;
+                }
+                100% {
+                    transform: translateY(-150px) rotate(20deg);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Touch swipe support for mobile
+        let touchStartX = 0;
+        let touchEndX = 0;
+        
+        document.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, false);
+        
+        document.addEventListener('touchend', e => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        }, false);
+        
+        function handleSwipe() {
+            if (isAnimating) return;
+            
+            const swipeThreshold = 50;
+            const difference = touchStartX - touchEndX;
+            
+            if (Math.abs(difference) > swipeThreshold) {
+                if (difference > 0) {
+                    // Swipe left - next page
+                    if (!isBookOpen || (isBookOpen && currentPage < totalPages - 1)) {
+                        nextBtn.click();
+                    } else if (currentPage === totalPages - 1) {
+                        nextBtn.click(); // This will show final question
+                    }
+                } else {
+                    // Swipe right - previous page
+                    if (isBookOpen && currentPage > 0) {
+                        prevBtn.click();
+                    }
+                }
+            }
+        }
+        
+        // HOW TO INSERT YOUR OWN IMAGES:
+        // 1. Find the `pages` array in the JavaScript section (around line 370)
+        // 2. Replace the image URLs with your own image URLs
+        // 3. You can replace these URLs:
+        //    - Line 380: "image1" - First large image on page 1
+        //    - Line 396: "image2" - Second large image on page 2  
+        //    - Line 424: "memory1", "memory2", "memory3" - Gallery images
+        //    - Line 439: "image4" - Restaurant image
+        
+        // Example of how to replace images (you would edit the HTML file directly):
+        // Change: src="https://images.unsplash.com/photo-1518568814500-bf0f8d125f46?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80"
+        // To: src="https://your-image-url-here.com/your-picture.jpg"
+        
+        // Make sure your image URLs are publicly accessible and end with .jpg, .png, etc.
+    </script>
+</body>
+</html>
